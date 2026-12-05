@@ -14,7 +14,9 @@
       --text: #1f2937;
       --muted: #6b7280;
       --correct: #16a34a;
+      --correct-bg: #dcfce7;
       --wrong: #dc2626;
+      --wrong-bg: #fee2e2;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -55,9 +57,29 @@
       transition: 0.2s;
     }
     .option-btn:hover:not(:disabled) { border-color: var(--accent); background: #f0f7ff; }
-    .option-btn.selected { border-color: var(--accent); background: #dbeafe; font-weight: 600; }
-    .option-btn.correct { border-color: var(--correct); background: #dcfce7; color: #14532d; font-weight: 600; }
-    .option-btn.wrong { border-color: var(--wrong); background: #fee2e2; color: #7f1d1d; }
+    .option-btn.correct { border-color: var(--correct); background: var(--correct-bg); color: #14532d; font-weight: 600; }
+    .option-btn.wrong { border-color: var(--wrong); background: var(--wrong-bg); color: #7f1d1d; }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      display: none;
+    }
+    .feedback-box.correct {
+      display: block;
+      background: var(--correct-bg);
+      color: #14532d;
+      border-left: 4px solid var(--correct);
+    }
+    .feedback-box.wrong {
+      display: block;
+      background: var(--wrong-bg);
+      color: #7f1d1d;
+      border-left: 4px solid var(--wrong);
+    }
 
     .controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .btn {
@@ -75,15 +97,12 @@
     .btn-secondary { background: #e5e7eb; color: var(--text); }
 
     .score-banner {
-      margin-top: 18px;
-      padding: 16px;
+      padding: 14px 18px;
       border-radius: 8px;
       background: var(--primary-light);
       color: #14532d;
       font-weight: 700;
-      font-size: 1.1rem;
-      text-align: center;
-      display: none;
+      font-size: 1.05rem;
     }
   </style>
 </head>
@@ -91,16 +110,15 @@
   <div class="container">
     <header>
       <h1>🚦 Traffic & Daily Problems</h1>
-      <p>Complete Vocabulary & Phrasal Verbs Practice</p>
+      <p>Click an option to get instant feedback and explanations</p>
     </header>
 
     <div class="card">
       <div id="quiz-list"></div>
       <div class="controls" style="margin-top: 24px;">
-        <button class="btn" onclick="checkAnswers()">Check Answers</button>
+        <div id="score-banner" class="score-banner">Progress: 0 / 16 answered (0 correct)</div>
         <button class="btn btn-secondary" onclick="resetQuiz()">Reset Practice</button>
       </div>
-      <div id="score-banner" class="score-banner"></div>
     </div>
   </div>
 
@@ -109,87 +127,108 @@
       {
         q: "1. A major _______ on the highway closed three lanes for over two hours this morning.",
         options: ["a) pit stop", "b) traffic accident", "c) traffic sign", "d) backseat driver"],
-        answer: 1
+        answer: 1,
+        explanation: "A 'traffic accident' is a collision or crash involving vehicles that can block highway lanes."
       },
       {
         q: "2. You need to _______ immediately because the speed limit in this school zone is 25 mph.",
         options: ["a) speed up", "b) slow down", "c) pull over", "d) buckle up"],
-        answer: 1
+        answer: 1,
+        explanation: "'Slow down' means to reduce your driving speed, which is required when entering a low-speed school zone."
       },
       {
         q: "3. Let's make a quick _______ at the next gas station so we can grab some coffee and stretch our legs.",
         options: ["a) traffic jam", "b) traffic cop", "c) pit stop", "d) Sunday driver"],
-        answer: 2
+        answer: 2,
+        explanation: "A 'pit stop' is a brief stop during a road trip to refuel, buy snacks, or use the restroom."
       },
       {
         q: "4. During rush hour, the main avenue turns into a _______ where nobody moves for twenty minutes.",
         options: ["a) gridlocked road", "b) traffic sign", "c) speed limit", "d) vehicle"],
-        answer: 0
+        answer: 0,
+        explanation: "A 'gridlocked road' describes severe traffic congestion where intersections are blocked and no vehicles can move."
       },
       {
         q: "5. Please stop being a _______; I see the red light and I am already braking!",
         options: ["a) traffic cop", "b) Sunday driver", "c) backseat driver", "d) traffic light"],
-        answer: 2
+        answer: 2,
+        explanation: "A 'backseat driver' is a passenger who constantly gives unwanted advice or criticism to the person driving."
       },
       {
         q: "6. A _______ pulled him over for making an illegal U-turn at the intersection.",
         options: ["a) backseat driver", "b) traffic cop", "c) traffic accident", "d) pit stop"],
-        answer: 1
+        answer: 1,
+        explanation: "A 'traffic cop' is a police officer responsible for enforcing traffic laws and pulling over drivers."
       },
       {
         q: "7. I had to slam on the _______ when the car in front of me stopped without warning.",
         options: ["a) seatbelt", "b) lanes", "c) brakes", "d) vehicle"],
-        answer: 2
+        answer: 2,
+        explanation: "To 'slam on the brakes' means to press the brake pedal suddenly and forcefully to stop abruptly."
       },
       {
         q: "8. For nearly an hour, all the vehicles on the bridge were _______ due to road construction.",
         options: ["a) bumper to bumper", "b) pulling over", "c) a pit stop", "d) speeding up"],
-        answer: 0
+        answer: 0,
+        explanation: "'Bumper to bumper' describes heavy traffic where cars are lined up very close together and moving slowly."
       },
       {
         q: "9. Check your mirrors carefully before you change _______ on a busy freeway.",
         options: ["a) speed limits", "b) lanes", "c) traffic lights", "d) seatbelts"],
-        answer: 1
+        answer: 1,
+        explanation: "'Lanes' are the marked divisions of a road for single lines of traffic; drivers must check mirrors before switching between them."
       },
       {
         q: "10. Stuck behind a _______ going 20 mph in a 50 mph zone, I knew I was going to be late for my meeting.",
         options: ["a) backseat driver", "b) traffic cop", "c) Sunday driver", "d) pit stop"],
-        answer: 2
+        answer: 2,
+        explanation: "A 'Sunday driver' is an informal expression for someone who drives overly slowly and cautiously."
       },
       {
         q: "11. Always _______ your _______ before starting the car—it saves lives in a crash.",
         options: ["a) pull over / brakes", "b) buckle up / seatbelt", "c) slow down / vehicle", "d) speed up / lane"],
-        answer: 1
+        answer: 1,
+        explanation: "To 'buckle up' means to fasten your 'seatbelt' for safety before driving."
       },
       {
         q: "12. A reckless driver _______ on the highway, forcing me to swerve into the next lane.",
         options: ["a) cut me off", "b) inched forward", "c) pulled over", "d) buckled up"],
-        answer: 0
+        answer: 0,
+        explanation: "To 'cut somebody off' means to pull suddenly in front of another vehicle without leaving enough space, forcing them to brake or swerve."
       },
       {
         q: "13. When you hear an ambulance siren behind you, you must _______ to the side of the road.",
         options: ["a) speed up", "b) pull over", "c) inch forward", "d) cut somebody off"],
-        answer: 1
+        answer: 1,
+        explanation: "To 'pull over' means to steer your vehicle to the side of the road and stop to let emergency vehicles pass."
       },
       {
         q: "14. Instead of stopping for the yellow light, the driver decided to _______ and crashed into another car.",
         options: ["a) slow down", "b) buckle up", "c) speed up", "d) pull over"],
-        answer: 2
+        answer: 2,
+        explanation: "To 'speed up' means to accelerate or increase speed, the opposite of slowing down."
       },
       {
         q: "15. No _______ is allowed to park in front of the hospital emergency entrance.",
         options: ["a) vehicle", "b) seatbelt", "c) pit stop", "d) traffic jam"],
-        answer: 0
+        answer: 0,
+        explanation: "A 'vehicle' is any machine used for transporting people or goods on land, such as a car, truck, or van."
       },
       {
         q: "16. The traffic was so heavy that we could only _______ a few feet every minute.",
         options: ["a) cut off", "b) speed up", "c) inch forward", "d) pull over"],
-        answer: 2
+        answer: 2,
+        explanation: "To 'inch forward' means to move ahead very slowly, bit by bit, usually in heavy traffic."
       }
     ];
 
-    let userSelections = {};
-    let submitted = false;
+    let answeredCount = 0;
+    let correctCount = 0;
+
+    function updateScore() {
+      const banner = document.getElementById('score-banner');
+      banner.textContent = `Progress: ${answeredCount} / ${questions.length} answered (${correctCount} correct)`;
+    }
 
     function renderQuiz() {
       const container = document.getElementById('quiz-list');
@@ -216,49 +255,50 @@
         });
 
         div.appendChild(optsDiv);
+
+        const fbDiv = document.createElement('div');
+        fbDiv.className = 'feedback-box';
+        fbDiv.id = `fb-${qIdx}`;
+        div.appendChild(fbDiv);
+
         container.appendChild(div);
       });
+      updateScore();
     }
 
     function selectOption(qIdx, oIdx) {
-      if (submitted) return;
-      userSelections[qIdx] = oIdx;
+      const item = questions[qIdx];
+      const fbDiv = document.getElementById(`fb-${qIdx}`);
+      if (fbDiv.style.display === 'block') return;
+
+      answeredCount++;
+      const isCorrect = oIdx === item.answer;
+      if (isCorrect) correctCount++;
+
       for (let i = 0; i < 4; i++) {
         const btn = document.getElementById(`q${qIdx}-o${i}`);
-        btn.classList.toggle('selected', i === oIdx);
-      }
-    }
-
-    function checkAnswers() {
-      if (submitted) return;
-      submitted = true;
-      let score = 0;
-
-      questions.forEach((item, qIdx) => {
-        const chosen = userSelections[qIdx];
-        if (chosen === item.answer) score++;
-
-        for (let i = 0; i < 4; i++) {
-          const btn = document.getElementById(`q${qIdx}-o${i}`);
-          btn.disabled = true;
-          btn.classList.remove('selected');
-          if (i === item.answer) {
-            btn.classList.add('correct');
-          } else if (i === chosen && chosen !== item.answer) {
-            btn.classList.add('wrong');
-          }
+        btn.disabled = true;
+        if (i === item.answer) {
+          btn.classList.add('correct');
+        } else if (i === oIdx && !isCorrect) {
+          btn.classList.add('wrong');
         }
-      });
+      }
 
-      const banner = document.getElementById('score-banner');
-      banner.style.display = 'block';
-      banner.textContent = `Score: ${score} / ${questions.length} (${Math.round((score / questions.length) * 100)}%)`;
+      if (isCorrect) {
+        fbDiv.className = 'feedback-box correct';
+        fbDiv.innerHTML = `✅ <strong>Correct!</strong> (${item.options[item.answer]})`;
+      } else {
+        fbDiv.className = 'feedback-box wrong';
+        fbDiv.innerHTML = `❌ <strong>Incorrect.</strong> The correct answer is <strong>${item.options[item.answer]}</strong>.<br>${item.explanation}`;
+      }
+
+      updateScore();
     }
 
     function resetQuiz() {
-      userSelections = {};
-      submitted = false;
-      document.getElementById('score-banner').style.display = 'none';
+      answeredCount = 0;
+      correctCount = 0;
       renderQuiz();
     }
 
