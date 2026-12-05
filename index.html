@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traffic & Daily Problems - Multiple Choice Quiz</title>
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --primary-light: #e8f5e9;
+      --accent: #1565c0;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --correct: #16a34a;
+      --wrong: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; }
+    .container { max-width: 720px; width: 100%; }
+
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 6px; }
+    header p { color: var(--muted); font-size: 0.95rem; }
+
+    .card {
+      background: var(--card);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .question-item {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .question-item:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .question-text { font-size: 1.05rem; font-weight: 600; margin-bottom: 12px; line-height: 1.4; }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 540px) { .options { grid-template-columns: 1fr; } }
+
+    .option-btn {
+      padding: 10px 14px;
+      text-align: left;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--accent); background: #f0f7ff; }
+    .option-btn.selected { border-color: var(--accent); background: #dbeafe; font-weight: 600; }
+    .option-btn.correct { border-color: var(--correct); background: #dcfce7; color: #14532d; font-weight: 600; }
+    .option-btn.wrong { border-color: var(--wrong); background: #fee2e2; color: #7f1d1d; }
+
+    .controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      padding: 12px 22px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+
+    .score-banner {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: #14532d;
+      font-weight: 700;
+      font-size: 1.1rem;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🚦 Traffic & Daily Problems</h1>
+      <p>Multiple Choice Vocabulary Practice</p>
+    </header>
+
+    <div class="card">
+      <div id="quiz-list"></div>
+      <div class="controls" style="margin-top: 24px;">
+        <button class="btn" onclick="checkAnswers()">Check Answers</button>
+        <button class="btn btn-secondary" onclick="resetQuiz()">Reset Practice</button>
+      </div>
+      <div id="score-banner" class="score-banner"></div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. A major _______ on the highway closed three lanes for over two hours this morning.",
+        options: ["a) pit stop", "b) traffic accident", "c) traffic sign", "d) backseat driver"],
+        answer: 1
+      },
+      {
+        q: "2. You need to slow down immediately because the _______ in this school zone is 25 mph.",
+        options: ["a) speed limit", "b) traffic light", "c) lane", "d) gridlocked road"],
+        answer: 0
+      },
+      {
+        q: "3. Let's make a quick _______ at the next gas station so we can grab some coffee and stretch our legs.",
+        options: ["a) traffic jam", "b) traffic cop", "c) pit stop", "d) Sunday driver"],
+        answer: 2
+      },
+      {
+        q: "4. During rush hour, the main avenue turns into a _______ where nobody moves for twenty minutes.",
+        options: ["a) gridlocked road", "b) traffic sign", "c) speed limit", "d) pit stop"],
+        answer: 0
+      },
+      {
+        q: "5. Please stop being a _______; I see the red light and I am already braking!",
+        options: ["a) traffic cop", "b) Sunday driver", "c) backseat driver", "d) traffic light"],
+        answer: 2
+      },
+      {
+        q: "6. A _______ pulled him over for making an illegal U-turn at the intersection.",
+        options: ["a) backseat driver", "b) traffic cop", "c) traffic accident", "d) pit stop"],
+        answer: 1
+      },
+      {
+        q: "7. I had to _______ when the car in front of me stopped without warning.",
+        options: ["a) inch forward", "b) change lanes", "c) slam on the brakes", "d) be a Sunday driver"],
+        answer: 2
+      },
+      {
+        q: "8. For nearly an hour, all the vehicles on the bridge were _______ due to road construction.",
+        options: ["a) bumper to bumper", "b) slamming on the brakes", "c) a pit stop", "d) a traffic sign"],
+        answer: 0
+      },
+      {
+        q: "9. Check your mirrors carefully before you change _______ on a busy freeway.",
+        options: ["a) speed limits", "b) lanes", "c) traffic lights", "d) traffic jams"],
+        answer: 1
+      },
+      {
+        q: "10. Stuck behind a _______ going 20 mph in a 50 mph zone, I knew I was going to be late for my meeting.",
+        options: ["a) backseat driver", "b) traffic cop", "c) Sunday driver", "d) pit stop"],
+        answer: 2
+      }
+    ];
+
+    let userSelections = {};
+    let submitted = false;
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-list');
+      container.innerHTML = '';
+      questions.forEach((item, qIdx) => {
+        const div = document.createElement('div');
+        div.className = 'question-item';
+
+        const qTitle = document.createElement('div');
+        qTitle.className = 'question-text';
+        qTitle.textContent = item.q;
+        div.appendChild(qTitle);
+
+        const optsDiv = document.createElement('div');
+        optsDiv.className = 'options';
+
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = optText;
+          btn.id = `q${qIdx}-o${oIdx}`;
+          btn.onclick = () => selectOption(qIdx, oIdx);
+          optsDiv.appendChild(btn);
+        });
+
+        div.appendChild(optsDiv);
+        container.appendChild(div);
+      });
+    }
+
+    function selectOption(qIdx, oIdx) {
+      if (submitted) return;
+      userSelections[qIdx] = oIdx;
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`q${qIdx}-o${i}`);
+        btn.classList.toggle('selected', i === oIdx);
+      }
+    }
+
+    function checkAnswers() {
+      if (submitted) return;
+      submitted = true;
+      let score = 0;
+
+      questions.forEach((item, qIdx) => {
+        const chosen = userSelections[qIdx];
+        if (chosen === item.answer) score++;
+
+        for (let i = 0; i < 4; i++) {
+          const btn = document.getElementById(`q${qIdx}-o${i}`);
+          btn.disabled = true;
+          btn.classList.remove('selected');
+          if (i === item.answer) {
+            btn.classList.add('correct');
+          } else if (i === chosen && chosen !== item.answer) {
+            btn.classList.add('wrong');
+          }
+        }
+      });
+
+      const banner = document.getElementById('score-banner');
+      banner.style.display = 'block';
+      banner.textContent = `Score: ${score} / ${questions.length} (${Math.round((score / questions.length) * 100)}%)`;
+    }
+
+    function resetQuiz() {
+      userSelections = {};
+      submitted = false;
+      document.getElementById('score-banner').style.display = 'none';
+      renderQuiz();
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
